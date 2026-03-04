@@ -16,7 +16,33 @@
     </view>
   </view>
 
-  <view wx:if="{{currentTab === 0}}" class="tab-content">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载数据中...</text>
+  </view>
+
+  <view wx:if="{{currentTab === 0 && !loading}}" class="tab-content">
+    <!-- 统计概览卡片 -->
+    <view class="stats-overview" wx:if="{{statistics}}">
+      <view class="overview-card">
+        <text class="overview-value">{{statistics.totalPassengers || 0}}</text>
+        <text class="overview-label">总客流量</text>
+      </view>
+      <view class="overview-card">
+        <text class="overview-value">{{statistics.totalTrains || 0}}</text>
+        <text class="overview-label">总车次</text>
+      </view>
+      <view class="overview-card">
+        <text class="overview-value">{{statistics.onTimeRate || 0}}%</text>
+        <text class="overview-label">准点率</text>
+      </view>
+      <view class="overview-card">
+        <text class="overview-value">{{statistics.avgDelay || 0}}分</text>
+        <text class="overview-label">平均延误</text>
+      </view>
+    </view>
+
     <view class="card">
       <view class="card-header">
         <text class="card-title">实时客流分析</text>
@@ -38,20 +64,20 @@
     <view class="stats-summary">
       <view class="summary-item">
         <text class="summary-label">峰值客流</text>
-        <text class="summary-value">2500</text>
+        <text class="summary-value">{{statistics ? (statistics.maxFlow || 2500) : 2500}}</text>
       </view>
       <view class="summary-item">
         <text class="summary-label">平均客流</text>
-        <text class="summary-value">1680</text>
+        <text class="summary-value">{{statistics ? (statistics.avgFlow || 1680) : 1680}}</text>
       </view>
       <view class="summary-item">
         <text class="summary-label">低谷客流</text>
-        <text class="summary-value">1100</text>
+        <text class="summary-value">{{statistics ? (statistics.minFlow || 1100) : 1100}}</text>
       </view>
     </view>
   </view>
 
-  <view wx:if="{{currentTab === 1}}" class="tab-content">
+  <view wx:if="{{currentTab === 1 && !loading}}" class="tab-content">
     <view class="card">
       <view class="card-header">
         <text class="card-title">趋势分析</text>
@@ -66,19 +92,41 @@
       </view>
     </view>
 
-    <view class="trend-summary">
+    <view class="trend-summary" wx:if="{{statistics}}">
       <view class="summary-card">
         <text class="summary-icon">📈</text>
         <view class="summary-content">
-          <text class="summary-title">周增长</text>
-          <text class="summary-value">+12.5%</text>
+          <text class="summary-title">客流增长</text>
+          <text class="summary-value {{statistics.passengerTrend >= 0 ? 'positive' : 'negative'}}">
+            {{statistics.passengerTrend >= 0 ? '+' : ''}}{{statistics.passengerTrend || 0}}%
+          </text>
         </view>
       </view>
       <view class="summary-card">
         <text class="summary-icon">📊</text>
         <view class="summary-content">
-          <text class="summary-title">日均客流</text>
-          <text class="summary-value">17,857</text>
+          <text class="summary-title">车次增长</text>
+          <text class="summary-value {{statistics.trainTrend >= 0 ? 'positive' : 'negative'}}">
+            {{statistics.trainTrend >= 0 ? '+' : ''}}{{statistics.trainTrend || 0}}%
+          </text>
+        </view>
+      </view>
+      <view class="summary-card">
+        <text class="summary-icon">⏱️</text>
+        <view class="summary-content">
+          <text class="summary-title">延误改善</text>
+          <text class="summary-value {{statistics.delayTrend <= 0 ? 'positive' : 'negative'}}">
+            {{statistics.delayTrend >= 0 ? '+' : ''}}{{statistics.delayTrend || 0}}%
+          </text>
+        </view>
+      </view>
+      <view class="summary-card">
+        <text class="summary-icon">✅</text>
+        <view class="summary-content">
+          <text class="summary-title">准点提升</text>
+          <text class="summary-value {{statistics.onTimeTrend >= 0 ? 'positive' : 'negative'}}">
+            {{statistics.onTimeTrend >= 0 ? '+' : ''}}{{statistics.onTimeTrend || 0}}%
+          </text>
         </view>
       </view>
     </view>
