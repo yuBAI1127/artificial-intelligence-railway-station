@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试数据加载</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .table {
+            background-color: #1a1a2e;
+            color: #ffffff;
+        }
+        .table th {
+            background-color: #2a2a40;
+            color: #00d4aa;
+        }
+        .table td {
+            color: #ffffff;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        .error {
+            color: #ff6b6b;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <h1>测试数据加载</h1>
+        
+        <div v-if="loading" class="loading">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">加载中...</span>
+            </div>
+            <p>正在加载数据...</p>
+        </div>
+        
+        <div v-else-if="error" class="error">
+            <p>{{ error }}</p>
+        </div>
+        
+        <div v-else class="data-container">
+            <h2>站点信息</h2>
+            <p>站点数量: {{ stations.length }}</p>
+            <table class="table table-dark table-striped">
+                <thead>
+                    <tr>
+                        <th>站点ID</th>
+                        <th>站点名称</th>
+                        <th>城市</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="station in stations" :key="station.stationId">
+                        <td>{{ station.stationId }}</td>
+                        <td>{{ station.stationName }}</td>
+                        <td>{{ station.city }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h2>车次信息</h2>
+            <p>车次数量: {{ trains.length }}</p>
+            <table class="table table-dark table-striped">
+                <thead>
+                    <tr>
+                        <th>车次ID</th>
+                        <th>车次类型</th>
+                        <th>起始站</th>
+                        <th>终点站</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="train in trains" :key="train.trainId">
+                        <td>{{ train.trainId }}</td>
+                        <td>{{ train.trainType }}</td>
+                        <td>{{ train.startStation }}</td>
+                        <td>{{ train.endStation }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        const { createApp } = Vue;
+        
+        createApp({
+            data() {
+                return {
+                    loading: true,
+                    error: null,
+                    stations: [],
+                    trains: []
+                };
+            },
+            mounted() {
+                console.log('开始加载数据...');
+                this.loadAllData();
+            },
+            methods: {
+                async loadAllData() {
+                    try {
+                        // 并行加载数据
+                        const [stationsData, trainsData] = await Promise.all([
+                            this.loadStations(),
+                            this.loadTrains()
+                        ]);
+                        
+                        this.stations = stationsData;
+                        this.trains = trainsData;
+                        console.log('数据加载完成:', {
+                            stations: this.stations.length,
+                            trains: this.trains.length
+                        });
+                    } catch (error) {
+                        this.error = '加载数据失败: ' + error.message;
+                        console.error('加载数据失败:', error);
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                async loadStations() {
+                    try {
+                        console.log('加载站点数据...');
+                        const response = await fetch('http://localhost:3000/api/stations');
+                        console.log('站点响应状态:', response.status);
+                        const data = await response.json();
+                        console.log('站点响应数据:', data);
+                        return data.stations || [];
+                    } catch (error) {
+                        console.error('加载站点失败:', error);
+                        throw error;
+                    }
+                },
+                async loadTrains() {
+                    try {
+                        console.log('加载车次数据...');
+                        const response = await fetch('http://localhost:3000/api/trains');
+                        console.log('车次响应状态:', response.status);
+                        const data = await response.json();
+                        console.log('车次响应数据:', data);
+                        return data.trains || [];
+                    } catch (error) {
+                        console.error('加载车次失败:', error);
+                        throw error;
+                    }
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

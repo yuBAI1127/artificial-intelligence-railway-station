@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问题诊断</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .diagnosis-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .info {
+            color: blue;
+            font-weight: bold;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .step {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-left: 3px solid #007bff;
+        }
+        .step h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        pre {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 火车站数据显示问题诊断</h1>
+        
+        <div class="diagnosis-section">
+            <h2>问题分析</h2>
+            <p>根据您的描述，数据库连接成功，但页面里不显示数据。让我帮您诊断问题。</p>
+        </div>
+        
+        <div class="diagnosis-section">
+            <h2>诊断步骤</h2>
+            
+            <div class="step">
+                <h3>步骤1: 检查后端API是否正常</h3>
+                <p>点击下面的按钮测试后端API是否正常工作：</p>
+                <button onclick="testBackendAPI()">测试后端API</button>
+                <div id="backend-result"></div>
+            </div>
+            
+            <div class="step">
+                <h3>步骤2: 检查前端是否正确访问RailwayData页面</h3>
+                <p>请按照以下步骤操作：</p>
+                <ol>
+                    <li>打开浏览器，访问 http://localhost:5173/</li>
+                    <li>登录系统（如果还没有登录）</li>
+                    <li>点击左侧导航栏的"火车站数据"链接</li>
+                    <li>观察页面是否正确显示</li>
+                </ol>
+                <p>如果页面显示"暂无站点数据"，说明前端组件正常工作，但没有获取到数据。</p>
+            </div>
+            
+            <div class="step">
+                <h3>步骤3: 检查浏览器控制台</h3>
+                <p>请按照以下步骤操作：</p>
+                <ol>
+                    <li>在RailwayData页面，按F12打开开发者工具</li>
+                    <li>切换到"Console"（控制台）标签</li>
+                    <li>查看是否有错误信息或日志输出</li>
+                    <li>切换到"Network"（网络）标签</li>
+                    <li>刷新页面，查看是否有API请求</li>
+                </ol>
+                <p>如果您看到类似以下的日志，说明前端正在尝试加载数据：</p>
+                <pre>
+=== RailwayData组件已挂载 ===
+开始加载数据...
+测试直接fetch调用...
+测试URL: http://localhost:3000/api/stations
+                </pre>
+            </div>
+            
+            <div class="step">
+                <h3>步骤4: 检查数据库中是否有数据</h3>
+                <p>点击下面的按钮检查数据库中是否有数据：</p>
+                <button onclick="testDatabaseData()">检查数据库数据</button>
+                <div id="database-result"></div>
+            </div>
+        </div>
+        
+        <div class="diagnosis-section">
+            <h2>常见问题解决方案</h2>
+            
+            <h3>问题1: 页面显示"暂无站点数据"</h3>
+            <p>原因：API请求失败或返回空数据</p>
+            <p>解决方案：</p>
+            <ul>
+                <li>检查后端服务器是否正常运行（http://localhost:3000）</li>
+                <li>检查数据库连接是否正常</li>
+                <li>检查数据库中是否有数据</li>
+                <li>查看浏览器控制台中的错误信息</li>
+            </ul>
+            
+            <h3>问题2: 页面无法访问</h3>
+            <p>原因：路由配置问题或权限问题</p>
+            <p>解决方案：</p>
+            <ul>
+                <li>确保已经登录系统</li>
+                <li>检查路由配置是否正确</li>
+                <li>检查是否有权限访问该页面</li>
+            </ul>
+            
+            <h3>问题3: API请求失败</h3>
+            <p>原因：CORS问题或网络问题</p>
+            <p>解决方案：</p>
+            <ul>
+                <li>检查后端CORS配置是否正确</li>
+                <li>检查网络连接是否正常</li>
+                <li>检查API URL是否正确</li>
+            </ul>
+        </div>
+        
+        <div class="diagnosis-section">
+            <h2>快速测试</h2>
+            <button onclick="testAll()">运行所有测试</button>
+            <div id="all-results"></div>
+        </div>
+    </div>
+    
+    <script>
+        async function testBackendAPI() {
+            const resultDiv = document.getElementById('backend-result');
+            resultDiv.innerHTML = '<p>测试中...</p>';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/stations');
+                const data = await response.json();
+                
+                if (data.success && data.stations && data.stations.length > 0) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ 后端API正常工作</p>
+                        <p>获取到 ${data.stations.length} 条站点数据</p>
+                        <pre>${JSON.stringify(data.stations, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ 后端API返回空数据</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ 后端API测试失败: ${error.message}</p>
+                    <pre>${error.stack}</pre>
+                `;
+            }
+        }
+        
+        async function testDatabaseData() {
+            const resultDiv = document.getElementById('database-result');
+            resultDiv.innerHTML = '<p>测试中...</p>';
+            
+            const tests = [
+                { url: 'http://localhost:3000/api/stations', name: '站点数据', key: 'stations' },
+                { url: 'http://localhost:3000/api/trains', name: '车次数据', key: 'trains' },
+                { url: 'http://localhost:3000/api/run-time', name: '运行时间', key: 'runTimes' },
+                { url: 'http://localhost:3000/api/prediction-features', name: '预测特征', key: 'features' },
+                { url: 'http://localhost:3000/api/prediction-result', name: '预测结果', key: 'results' }
+            ];
+            
+            let results = '';
+            
+            for (const test of tests) {
+                try {
+                    const response = await fetch(test.url);
+                    const data = await response.json();
+                    const count = data[test.key] ? data[test.key].length : 0;
+                    results += `<p class="${count > 0 ? 'success' : 'error'}">${count > 0 ? '✅' : '❌'} ${test.name}: ${count} 条</p>`;
+                } catch (error) {
+                    results += `<p class="error">❌ ${test.name}: 请求失败 - ${error.message}</p>`;
+                }
+            }
+            
+            resultDiv.innerHTML = results;
+        }
+        
+        async function testAll() {
+            await testBackendAPI();
+            await testDatabaseData();
+        }
+        
+        // 页面加载时自动测试
+        window.onload = function() {
+            console.log('页面加载完成，开始自动测试...');
+            setTimeout(testAll, 1000);
+        };
+    </script>
+</body>
+</html>

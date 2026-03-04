@@ -1,0 +1,23 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">数据统计</view>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-value">{{stats.totalPassengers}}</text>
+        <text class="stat-label">总客流量</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.avgDailyFlow}}</text>
+        <text class="stat-label">日均客流</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.peakHour}}</text>
+        <text class="stat-label">高峰时段</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.peakFlow}}</text>
+        <text class="stat-label">峰值客流</text>
+      </view>
+    </view>
+  </view>
+</view>

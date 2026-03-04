@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>直接API测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+        }
+        .data-display {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚄 火车站API直接测试</h1>
+        <div>
+            <button onclick="testStations()">测试站点API</button>
+            <button onclick="testTrains()">测试车次API</button>
+            <button onclick="testRunTime()">测试运行时间API</button>
+            <button onclick="testFeatures()">测试预测特征API</button>
+            <button onclick="testResults()">测试预测结果API</button>
+            <button onclick="testAll()">测试所有API</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>站点数据</h2>
+            <div id="stations-result">点击按钮测试</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>车次数据</h2>
+            <div id="trains-result">点击按钮测试</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>运行时间</h2>
+            <div id="runtime-result">点击按钮测试</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>预测特征</h2>
+            <div id="features-result">点击按钮测试</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>预测结果</h2>
+            <div id="results-result">点击按钮测试</div>
+        </div>
+    </div>
+    
+    <script>
+        async function testStations() {
+            await testAPI('http://localhost:3000/api/stations', 'stations-result', '站点数据', 'stations');
+        }
+        
+        async function testTrains() {
+            await testAPI('http://localhost:3000/api/trains', 'trains-result', '车次数据', 'trains');
+        }
+        
+        async function testRunTime() {
+            await testAPI('http://localhost:3000/api/run-time', 'runtime-result', '运行时间', 'runTimes');
+        }
+        
+        async function testFeatures() {
+            await testAPI('http://localhost:3000/api/prediction-features', 'features-result', '预测特征', 'features');
+        }
+        
+        async function testResults() {
+            await testAPI('http://localhost:3000/api/prediction-result', 'results-result', '预测结果', 'results');
+        }
+        
+        async function testAll() {
+            await testStations();
+            await testTrains();
+            await testRunTime();
+            await testFeatures();
+            await testResults();
+        }
+        
+        async function testAPI(url, elementId, name, dataKey) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.innerHTML = '<div class="data-display">测试中...</div>';
+            
+            try {
+                console.log(`=== 开始测试${name} ===`);
+                console.log(`URL: ${url}`);
+                
+                const startTime = Date.now();
+                const response = await fetch(url);
+                const endTime = Date.now();
+                
+                console.log(`${name} 响应状态:`, response.status);
+                console.log(`${name} 响应时间:`, endTime - startTime, 'ms');
+                console.log(`${name} 响应头:`, response.headers);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const responseData = await response.json();
+                console.log(`${name} 原始响应数据:`, responseData);
+                console.log(`${name} 数据类型:`, typeof responseData);
+                console.log(`${name} 是否为对象:`, typeof responseData === 'object');
+                console.log(`${name} 是否有success属性:`, 'success' in responseData);
+                console.log(`${name} success值:`, responseData.success);
+                console.log(`${name} 是否有${dataKey}属性:`, dataKey in responseData);
+                
+                const data = responseData[dataKey] || [];
+                console.log(`${name} 提取的数据:`, data);
+                console.log(`${name} 数据长度:`, data.length);
+                console.log(`${name} 数据类型:`, Array.isArray(data) ? '数组' : typeof data);
+                
+                if (data.length > 0) {
+                    const table = createDataTable(data);
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ 成功获取 ${data.length} 条${name}</p>
+                        <p>响应时间: ${endTime - startTime} ms</p>
+                        <h4>原始响应:</h4>
+                        <pre>${JSON.stringify(responseData, null, 2)}</pre>
+                        <h4>数据表格:</h4>
+                        ${table}
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">⚠️ ${name}为空</p>
+                        <h3>原始响应:</h3>
+                        <pre>${JSON.stringify(responseData, null, 2)}</pre>
+                        <h3>响应详情:</h3>
+                        <ul>
+                            <li>success: ${responseData.success}</li>
+                            <li>是否有${dataKey}: ${dataKey in responseData}</li>
+                            <li>${dataKey}值: ${responseData[dataKey]}</li>
+                            <li>${dataKey}类型: ${typeof responseData[dataKey]}</li>
+                        </ul>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error(`${name}测试失败:`, error);
+                resultDiv.innerHTML = `
+                    <p class="error">❌ ${name}测试失败: ${error.message}</p>
+                    <pre>${error.stack}</pre>
+                `;
+            }
+        }
+        
+        function createDataTable(data) {
+            if (!data || data.length === 0) {
+                return '<p>暂无数据</p>';
+            }
+            
+            const headers = Object.keys(data[0]);
+            let tableHtml = '<table><thead><tr>';
+            
+            headers.forEach(header => {
+                tableHtml += `<th>${header}</th>`;
+            });
+            tableHtml += '</tr></thead><tbody>';
+            
+            data.forEach(row => {
+                tableHtml += '<tr>';
+                headers.forEach(header => {
+                    const value = row[header];
+                    const displayValue = value !== null && value !== undefined ? value : '';
+                    tableHtml += `<td>${displayValue}</td>`;
+                });
+                tableHtml += '</tr>';
+            });
+            
+            tableHtml += '</tbody></table>';
+            return tableHtml;
+        }
+        
+        // 页面加载时自动测试
+        window.onload = function() {
+            console.log('页面加载完成，开始测试...');
+            setTimeout(testAll, 1000);
+        };
+    </script>
+</body>
+</html>

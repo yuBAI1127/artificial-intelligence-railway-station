@@ -1,0 +1,12 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">趋势预测</view>
+    <view class="chart-container">
+      <view class="trend-item" wx:for="{{trendData}}" wx:key="date">
+        <text class="trend-date">{{item.date}}</text>
+        <view class="trend-bar" style="width: {{item.flow * 0.003}}rpx;"></view>
+        <text class="trend-value">{{item.flow}}</text>
+      </view>
+    </view>
+  </view>
+</view>

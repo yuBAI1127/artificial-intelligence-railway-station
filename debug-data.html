@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据调试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .data-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .data-section h2 {
+            margin-top: 0;
+            color: #555;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        .error {
+            color: red;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>数据调试页面</h1>
+        <button onclick="testAllData()">测试所有数据</button>
+        <button onclick="testDirectFetch()">测试直接Fetch</button>
+        
+        <div class="data-section">
+            <h2>站点数据</h2>
+            <div id="stations-result"></div>
+        </div>
+        
+        <div class="data-section">
+            <h2>车次数据</h2>
+            <div id="trains-result"></div>
+        </div>
+        
+        <div class="data-section">
+            <h2>运行时间</h2>
+            <div id="runtime-result"></div>
+        </div>
+        
+        <div class="data-section">
+            <h2>预测特征</h2>
+            <div id="features-result"></div>
+        </div>
+        
+        <div class="data-section">
+            <h2>预测结果</h2>
+            <div id="results-result"></div>
+        </div>
+    </div>
+    
+    <script>
+        async function testAllData() {
+            console.log('开始测试所有数据...');
+            
+            const endpoints = [
+                { url: 'http://localhost:3000/api/stations', id: 'stations-result', name: '站点数据', dataKey: 'stations' },
+                { url: 'http://localhost:3000/api/trains', id: 'trains-result', name: '车次数据', dataKey: 'trains' },
+                { url: 'http://localhost:3000/api/run-time', id: 'runtime-result', name: '运行时间', dataKey: 'runTimes' },
+                { url: 'http://localhost:3000/api/prediction-features', id: 'features-result', name: '预测特征', dataKey: 'features' },
+                { url: 'http://localhost:3000/api/prediction-result', id: 'results-result', name: '预测结果', dataKey: 'results' }
+            ];
+            
+            for (const endpoint of endpoints) {
+                await testEndpoint(endpoint);
+            }
+        }
+        
+        async function testEndpoint(endpoint) {
+            const resultDiv = document.getElementById(endpoint.id);
+            resultDiv.innerHTML = '<div>测试中...</div>';
+            
+            try {
+                console.log(`测试 ${endpoint.name}...`);
+                console.log(`URL: ${endpoint.url}`);
+                
+                const response = await fetch(endpoint.url);
+                console.log(`${endpoint.name} 响应状态:`, response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const responseData = await response.json();
+                console.log(`${endpoint.name} 响应数据:`, responseData);
+                
+                // 从响应中提取实际数据
+                const data = responseData[endpoint.dataKey] || [];
+                console.log(`${endpoint.name} 提取的数据:`, data);
+                console.log(`${endpoint.name} 数据长度:`, data.length);
+                
+                // 显示数据表格
+                if (data.length > 0) {
+                    const table = createDataTable(data);
+                    resultDiv.innerHTML = `
+                        <p>✅ 成功获取 ${data.length} 条数据</p>
+                        ${table}
+                        <h3>原始数据:</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">⚠️ 数据为空</p>
+                        <h3>原始响应:</h3>
+                        <pre>${JSON.stringify(responseData, null, 2)}</pre>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error(`${endpoint.name} 测试失败:`, error);
+                resultDiv.innerHTML = `
+                    <p class="error">❌ 测试失败: ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function testDirectFetch() {
+            console.log('测试直接Fetch调用...');
+            
+            try {
+                const url = 'http://localhost:3000/api/stations';
+                console.log('测试URL:', url);
+                
+                const response = await fetch(url);
+                console.log('响应状态:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('响应数据:', data);
+                console.log('数据长度:', data.length);
+                
+                alert(`直接Fetch测试成功！获取到 ${data.length} 条数据`);
+                
+            } catch (error) {
+                console.error('直接Fetch测试失败:', error);
+                alert(`直接Fetch测试失败: ${error.message}`);
+            }
+        }
+        
+        function createDataTable(data) {
+            if (!data || data.length === 0) {
+                return '<p>暂无数据</p>';
+            }
+            
+            const headers = Object.keys(data[0]);
+            let tableHtml = '<table><thead><tr>';
+            
+            // 创建表头
+            headers.forEach(header => {
+                tableHtml += `<th>${header}</th>`;
+            });
+            tableHtml += '</tr></thead><tbody>';
+            
+            // 创建数据行
+            data.forEach(row => {
+                tableHtml += '<tr>';
+                headers.forEach(header => {
+                    tableHtml += `<td>${row[header] || ''}</td>`;
+                });
+                tableHtml += '</tr>';
+            });
+            
+            tableHtml += '</tbody></table>';
+            return tableHtml;
+        }
+        
+        // 页面加载时自动测试
+        window.onload = function() {
+            console.log('页面加载完成，开始测试...');
+            testAllData();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<view class="container">
+  <view class="header">
+    <text class="title">客流分析</text>
+    <text class="subtitle">实时数据 · 趋势洞察</text>
+  </view>
+
+  <view class="tabs">
+    <view 
+      class="tab-item {{currentTab === index ? 'active' : ''}}" 
+      wx:for="{{tabs}}" 
+      wx:key="index"
+      data-index="{{index}}"
+      bindtap="switchTab"
+    >
+      {{item}}
+    </view>
+  </view>
+
+  <view wx:if="{{currentTab === 0}}" class="tab-content">
+    <view class="card">
+      <view class="card-header">
+        <text class="card-title">实时客流分析</text>
+        <text class="card-subtitle">每小时客流量统计</text>
+      </view>
+      <view class="chart-container">
+        <scroll-view class="chart-scroll" scroll-x>
+          <view class="chart-bars">
+            <view class="chart-bar" wx:for="{{flowData}}" wx:key="time">
+              <view class="bar" style="height: {{item.flow * 0.15}}rpx;"></view>
+              <text class="bar-time">{{item.time}}</text>
+              <text class="bar-value">{{item.flow}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <view class="stats-summary">
+      <view class="summary-item">
+        <text class="summary-label">峰值客流</text>
+        <text class="summary-value">2500</text>
+      </view>
+      <view class="summary-item">
+        <text class="summary-label">平均客流</text>
+        <text class="summary-value">1680</text>
+      </view>
+      <view class="summary-item">
+        <text class="summary-label">低谷客流</text>
+        <text class="summary-value">1100</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{currentTab === 1}}" class="tab-content">
+    <view class="card">
+      <view class="card-header">
+        <text class="card-title">趋势分析</text>
+        <text class="card-subtitle">周客流趋势</text>
+      </view>
+      <view class="trend-container">
+        <view class="trend-item" wx:for="{{trendData}}" wx:key="date">
+          <text class="trend-date">{{item.date}}</text>
+          <view class="trend-bar" style="width: {{item.flow * 0.004}}rpx;"></view>
+          <text class="trend-value">{{item.flow}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="trend-summary">
+      <view class="summary-card">
+        <text class="summary-icon">📈</text>
+        <view class="summary-content">
+          <text class="summary-title">周增长</text>
+          <text class="summary-value">+12.5%</text>
+        </view>
+      </view>
+      <view class="summary-card">
+        <text class="summary-icon">📊</text>
+        <view class="summary-content">
+          <text class="summary-title">日均客流</text>
+          <text class="summary-value">17,857</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

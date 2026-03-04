@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单数据测试</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .loading {
+            color: blue;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .tab-button:hover {
+            background-color: #0056b3;
+        }
+        .tab-button.active {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <h1>🚄 简单数据测试</h1>
+            
+            <div class="tab-buttons">
+                <button 
+                    class="tab-button" 
+                    :class="{ active: activeTab === 'stations' }"
+                    @click="activeTab = 'stations'">
+                    站点数据
+                </button>
+                <button 
+                    class="tab-button" 
+                    :class="{ active: activeTab === 'trains' }"
+                    @click="activeTab = 'trains'">
+                    车次数据
+                </button>
+                <button 
+                    class="tab-button" 
+                    :class="{ active: activeTab === 'runtime' }"
+                    @click="activeTab = 'runtime'">
+                    运行时间
+                </button>
+                <button 
+                    class="tab-button" 
+                    :class="{ active: activeTab === 'features' }"
+                    @click="activeTab = 'features'">
+                    预测特征
+                </button>
+                <button 
+                    class="tab-button" 
+                    :class="{ active: activeTab === 'results' }"
+                    @click="activeTab = 'results'">
+                    预测结果
+                </button>
+            </div>
+            
+            <div class="test-section">
+                <h2>{{ getTabTitle() }}</h2>
+                
+                <div v-if="loading" class="loading">
+                    加载中...
+                </div>
+                
+                <div v-else-if="error" class="error">
+                    {{ error }}
+                </div>
+                
+                <div v-else-if="currentData.length === 0" class="error">
+                    暂无数据
+                </div>
+                
+                <div v-else>
+                    <p class="success">✅ 成功获取 {{ currentData.length }} 条数据</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th v-for="header in headers" :key="header">{{ header }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(row, index) in currentData" :key="index">
+                                <td v-for="header in headers" :key="header">
+                                    {{ row[header] !== null && row[header] !== undefined ? row[header] : '' }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const { createApp } = Vue;
+        
+        createApp({
+            data() {
+                return {
+                    activeTab: 'stations',
+                    loading: false,
+                    error: null,
+                    data: {
+                        stations: [],
+                        trains: [],
+                        runtime: [],
+                        features: [],
+                        results: []
+                    }
+                };
+            },
+            computed: {
+                currentData() {
+                    return this.data[this.activeTab] || [];
+                },
+                headers() {
+                    if (this.currentData.length === 0) return [];
+                    return Object.keys(this.currentData[0]);
+                }
+            },
+            mounted() {
+                this.loadAllData();
+            },
+            methods: {
+                getTabTitle() {
+                    const titles = {
+                        stations: '站点数据',
+                        trains: '车次数据',
+                        runtime: '运行时间',
+                        features: '预测特征',
+                        results: '预测结果'
+                    };
+                    return titles[this.activeTab] || '';
+                },
+                async loadAllData() {
+                    await this.loadStations();
+                    await this.loadTrains();
+                    await this.loadRunTime();
+                    await this.loadFeatures();
+                    await this.loadResults();
+                },
+                async loadStations() {
+                    try {
+                        const response = await fetch('http://localhost:3000/api/stations');
+                        const data = await response.json();
+                        this.data.stations = data.stations || [];
+                        console.log('站点数据:', this.data.stations);
+                    } catch (error) {
+                        console.error('加载站点数据失败:', error);
+                    }
+                },
+                async loadTrains() {
+                    try {
+                        const response = await fetch('http://localhost:3000/api/trains');
+                        const data = await response.json();
+                        this.data.trains = data.trains || [];
+                        console.log('车次数据:', this.data.trains);
+                    } catch (error) {
+                        console.error('加载车次数据失败:', error);
+                    }
+                },
+                async loadRunTime() {
+                    try {
+                        const response = await fetch('http://localhost:3000/api/run-time');
+                        const data = await response.json();
+                        this.data.runtime = data.runTimes || [];
+                        console.log('运行时间数据:', this.data.runtime);
+                    } catch (error) {
+                        console.error('加载运行时间数据失败:', error);
+                    }
+                },
+                async loadFeatures() {
+                    try {
+                        const response = await fetch('http://localhost:3000/api/prediction-features');
+                        const data = await response.json();
+                        this.data.features = data.features || [];
+                        console.log('预测特征数据:', this.data.features);
+                    } catch (error) {
+                        console.error('加载预测特征数据失败:', error);
+                    }
+                },
+                async loadResults() {
+                    try {
+                        const response = await fetch('http://localhost:3000/api/prediction-result');
+                        const data = await response.json();
+                        this.data.results = data.results || [];
+                        console.log('预测结果数据:', this.data.results);
+                    } catch (error) {
+                        console.error('加载预测结果数据失败:', error);
+                    }
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

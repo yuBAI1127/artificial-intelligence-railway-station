@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据验证</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .data-display {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚄 数据验证</h1>
+        
+        <div class="test-section">
+            <h2>站点数据</h2>
+            <div id="stations-result">加载中...</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>车次数据</h2>
+            <div id="trains-result">加载中...</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>运行时间</h2>
+            <div id="runtime-result">加载中...</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>预测特征</h2>
+            <div id="features-result">加载中...</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>预测结果</h2>
+            <div id="results-result">加载中...</div>
+        </div>
+    </div>
+    
+    <script>
+        async function loadData() {
+            console.log('开始加载数据...');
+            
+            const tests = [
+                { url: 'http://localhost:3000/api/stations', name: '站点数据', key: 'stations', elementId: 'stations-result' },
+                { url: 'http://localhost:3000/api/trains', name: '车次数据', key: 'trains', elementId: 'trains-result' },
+                { url: 'http://localhost:3000/api/run-time', name: '运行时间', key: 'runTimes', elementId: 'runtime-result' },
+                { url: 'http://localhost:3000/api/prediction-features', name: '预测特征', key: 'features', elementId: 'features-result' },
+                { url: 'http://localhost:3000/api/prediction-result', name: '预测结果', key: 'results', elementId: 'results-result' }
+            ];
+            
+            for (const test of tests) {
+                const resultDiv = document.getElementById(test.elementId);
+                resultDiv.innerHTML = '<div class="data-display">加载中...</div>';
+                
+                try {
+                    console.log(`加载${test.name}...`);
+                    const response = await fetch(test.url);
+                    const responseData = await response.json();
+                    
+                    console.log(`${test.name}响应:`, responseData);
+                    
+                    const data = responseData[test.key] || [];
+                    console.log(`${test.name}数据:`, data);
+                    console.log(`${test.name}数据长度:`, data.length);
+                    
+                    if (data.length > 0) {
+                        const table = createDataTable(data);
+                        resultDiv.innerHTML = `
+                            <p class="success">✅ 成功获取 ${data.length} 条${test.name}</p>
+                            ${table}
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <p class="error">⚠️ ${test.name}为空</p>
+                            <h3>原始响应:</h3>
+                            <pre>${JSON.stringify(responseData, null, 2)}</pre>
+                        `;
+                    }
+                } catch (error) {
+                    console.error(`${test.name}加载失败:`, error);
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ ${test.name}加载失败: ${error.message}</p>
+                        <pre>${error.stack}</pre>
+                    `;
+                }
+            }
+        }
+        
+        function createDataTable(data) {
+            if (!data || data.length === 0) {
+                return '<p>暂无数据</p>';
+            }
+            
+            const headers = Object.keys(data[0]);
+            let tableHtml = '<table><thead><tr>';
+            
+            headers.forEach(header => {
+                tableHtml += `<th>${header}</th>`;
+            });
+            tableHtml += '</tr></thead><tbody>';
+            
+            data.forEach(row => {
+                tableHtml += '<tr>';
+                headers.forEach(header => {
+                    const value = row[header];
+                    const displayValue = value !== null && value !== undefined ? value : '';
+                    tableHtml += `<td>${displayValue}</td>`;
+                });
+                tableHtml += '</tr>';
+            });
+            
+            tableHtml += '</tbody></table>';
+            return tableHtml;
+        }
+        
+        // 页面加载时自动加载数据
+        window.onload = function() {
+            console.log('页面加载完成，开始加载数据...');
+            setTimeout(loadData, 1000);
+        };
+    </script>
+</body>
+</html>

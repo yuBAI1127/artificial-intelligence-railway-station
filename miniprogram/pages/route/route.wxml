@@ -1,0 +1,19 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">路线分析</view>
+    <view class="route-list">
+      <view class="route-item" wx:for="{{routes}}" wx:key="name">
+        <view class="route-info">
+          <text class="route-name">{{item.name}}</text>
+          <view class="route-stats">
+            <text class="stat">准点率: {{item.onTimeRate}}%</text>
+            <text class="stat">平均延误: {{item.delayAvg}}分钟</text>
+          </view>
+        </view>
+        <view class="route-indicator {{item.onTimeRate >= 95 ? 'good' : 'warning'}}">
+          {{item.onTimeRate >= 95 ? '优秀' : '一般'}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

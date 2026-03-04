@@ -1,0 +1,29 @@
+name: railway_app
+description: A Flutter app for railway passenger flow prediction
+
+version: 1.0.0+1
+
+environment:
+  sdk: "^3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.4.0
+  webview_flutter_android: ^3.10.1
+  webview_flutter_wkwebview: ^3.7.1
+  connectivity_plus: ^4.0.1
+  url_launcher: ^6.2.4
+  flutter_svg: ^2.0.9
+
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端控制台测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        h1 {
+            color: #333;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0069d9;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>前端控制台测试</h1>
+    
+    <div class="test-section">
+        <h2>测试1: 直接Fetch调用</h2>
+        <button onclick="testDirectFetch()">测试直接Fetch</button>
+        <div id="result1" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试2: 检查前端控制台</h2>
+        <p>请打开浏览器的开发者工具，查看控制台中的日志信息。</p>
+        <button onclick="console.log('测试日志: 控制台正常工作'); alert('请查看控制台');">查看控制台</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试3: 模拟Vue组件数据加载</h2>
+        <button onclick="testVueDataLoading()">测试Vue数据加载</button>
+        <div id="result3" class="result"></div>
+    </div>
+    
+    <script>
+        // 测试1: 直接Fetch调用
+        async function testDirectFetch() {
+            try {
+                console.log('开始测试直接Fetch调用...');
+                const url = 'http://localhost:3000/api/stations';
+                console.log('请求URL:', url);
+                
+                const response = await fetch(url);
+                console.log('响应状态:', response.status);
+                console.log('响应头:', response.headers);
+                
+                const data = await response.json();
+                console.log('响应数据:', data);
+                console.log('站点数量:', data.stations.length);
+                
+                document.getElementById('result1').innerHTML = JSON.stringify(data, null, 2);
+            } catch (error) {
+                console.error('Fetch测试失败:', error);
+                document.getElementById('result1').innerHTML = '错误: ' + error.message;
+            }
+        }
+        
+        // 测试3: 模拟Vue组件数据加载
+        async function testVueDataLoading() {
+            try {
+                console.log('开始测试Vue数据加载模拟...');
+                
+                // 模拟Vue组件的数据结构
+                const componentData = {
+                    stations: [],
+                    trains: [],
+                    runTimes: [],
+                    features: [],
+                    results: []
+                };
+                
+                // 模拟加载所有数据
+                console.log('开始加载站点数据...');
+                const stationsResponse = await fetch('http://localhost:3000/api/stations');
+                const stationsData = await stationsResponse.json();
+                componentData.stations = stationsData.stations;
+                console.log('站点数据加载完成:', componentData.stations.length, '个站点');
+                
+                console.log('开始加载车次数据...');
+                const trainsResponse = await fetch('http://localhost:3000/api/trains');
+                const trainsData = await trainsResponse.json();
+                componentData.trains = trainsData.trains;
+                console.log('车次数据加载完成:', componentData.trains.length, '个车次');
+                
+                console.log('开始加载运行时间数据...');
+                const runTimesResponse = await fetch('http://localhost:3000/api/run-time');
+                const runTimesData = await runTimesResponse.json();
+                componentData.runTimes = runTimesData.runTimes;
+                console.log('运行时间数据加载完成:', componentData.runTimes.length, '条记录');
+                
+                console.log('开始加载预测特征数据...');
+                const featuresResponse = await fetch('http://localhost:3000/api/prediction-features');
+                const featuresData = await featuresResponse.json();
+                componentData.features = featuresData.features;
+                console.log('预测特征数据加载完成:', componentData.features.length, '条记录');
+                
+                console.log('开始加载预测结果数据...');
+                const resultsResponse = await fetch('http://localhost:3000/api/prediction-result');
+                const resultsData = await resultsResponse.json();
+                componentData.results = resultsData.results;
+                console.log('预测结果数据加载完成:', componentData.results.length, '条记录');
+                
+                console.log('所有数据加载完成!');
+                console.log('最终数据状态:', componentData);
+                
+                document.getElementById('result3').innerHTML = JSON.stringify({
+                    stations: componentData.stations.length,
+                    trains: componentData.trains.length,
+                    runTimes: componentData.runTimes.length,
+                    features: componentData.features.length,
+                    results: componentData.results.length
+                }, null, 2);
+            } catch (error) {
+                console.error('Vue数据加载测试失败:', error);
+                document.getElementById('result3').innerHTML = '错误: ' + error.message;
+            }
+        }
+        
+        // 页面加载完成后自动运行测试
+        window.onload = function() {
+            console.log('页面加载完成，开始自动测试...');
+            testDirectFetch();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单数据测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .data-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .data-section h2 {
+            margin-top: 0;
+            color: #555;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚄 火车站数据管理系统 - 数据测试</h1>
+        <div>
+            <button onclick="loadStations()">加载站点数据</button>
+            <button onclick="loadTrains()">加载车次数据</button>
+            <button onclick="loadRunTime()">加载运行时间</button>
+            <button onclick="loadFeatures()">加载预测特征</button>
+            <button onclick="loadResults()">加载预测结果</button>
+            <button onclick="loadAll()">加载全部数据</button>
+        </div>
+        
+        <div class="data-section">
+            <h2>站点数据</h2>
+            <div id="stations-result">点击按钮加载数据</div>
+        </div>
+        
+        <div class="data-section">
+            <h2>车次数据</h2>
+            <div id="trains-result">点击按钮加载数据</div>
+        </div>
+        
+        <div class="data-section">
+            <h2>运行时间</h2>
+            <div id="runtime-result">点击按钮加载数据</div>
+        </div>
+        
+        <div class="data-section">
+            <h2>预测特征</h2>
+            <div id="features-result">点击按钮加载数据</div>
+        </div>
+        
+        <div class="data-section">
+            <h2>预测结果</h2>
+            <div id="results-result">点击按钮加载数据</div>
+        </div>
+    </div>
+    
+    <script>
+        async function loadStations() {
+            await loadData('http://localhost:3000/api/stations', 'stations-result', 'stations', '站点数据');
+        }
+        
+        async function loadTrains() {
+            await loadData('http://localhost:3000/api/trains', 'trains-result', 'trains', '车次数据');
+        }
+        
+        async function loadRunTime() {
+            await loadData('http://localhost:3000/api/run-time', 'runtime-result', 'runTimes', '运行时间');
+        }
+        
+        async function loadFeatures() {
+            await loadData('http://localhost:3000/api/prediction-features', 'features-result', 'features', '预测特征');
+        }
+        
+        async function loadResults() {
+            await loadData('http://localhost:3000/api/prediction-result', 'results-result', 'results', '预测结果');
+        }
+        
+        async function loadAll() {
+            await loadStations();
+            await loadTrains();
+            await loadRunTime();
+            await loadFeatures();
+            await loadResults();
+        }
+        
+        async function loadData(url, elementId, dataKey, name) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.innerHTML = '<div>加载中...</div>';
+            
+            try {
+                console.log(`开始加载${name}...`);
+                console.log(`URL: ${url}`);
+                
+                const response = await fetch(url);
+                console.log(`${name} 响应状态:`, response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const responseData = await response.json();
+                console.log(`${name} 响应数据:`, responseData);
+                
+                const data = responseData[dataKey] || [];
+                console.log(`${name} 提取的数据:`, data);
+                console.log(`${name} 数据长度:`, data.length);
+                
+                if (data.length > 0) {
+                    const table = createDataTable(data);
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ 成功获取 ${data.length} 条${name}</p>
+                        ${table}
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">⚠️ ${name}为空</p>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error(`${name}加载失败:`, error);
+                resultDiv.innerHTML = `
+                    <p class="error">❌ ${name}加载失败: ${error.message}</p>
+                `;
+            }
+        }
+        
+        function createDataTable(data) {
+            if (!data || data.length === 0) {
+                return '<p>暂无数据</p>';
+            }
+            
+            const headers = Object.keys(data[0]);
+            let tableHtml = '<table><thead><tr>';
+            
+            headers.forEach(header => {
+                tableHtml += `<th>${header}</th>`;
+            });
+            tableHtml += '</tr></thead><tbody>';
+            
+            data.forEach(row => {
+                tableHtml += '<tr>';
+                headers.forEach(header => {
+                    tableHtml += `<td>${row[header] !== null && row[header] !== undefined ? row[header] : ''}</td>`;
+                });
+                tableHtml += '</tr>';
+            });
+            
+            tableHtml += '</tbody></table>';
+            return tableHtml;
+        }
+        
+        // 页面加载时自动加载数据
+        window.onload = function() {
+            console.log('页面加载完成');
+            loadAll();
+        };
+    </script>
+</body>
+</html>

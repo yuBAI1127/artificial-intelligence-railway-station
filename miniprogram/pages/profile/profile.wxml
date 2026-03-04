@@ -1,0 +1,96 @@
+<view class="container">
+  <view class="header">
+    <text class="title">个人中心</text>
+    <text class="subtitle">设置 · 管理 · 帮助</text>
+  </view>
+
+  <view class="user-card">
+    <view class="user-avatar">👤</view>
+    <view class="user-info">
+      <text class="user-name">{{userInfo ? userInfo.username : '未登录'}}</text>
+      <text class="user-role">{{userInfo ? '普通用户' : '点击登录'}}</text>
+    </view>
+    <view class="user-badge">
+      <text class="badge-text">VIP</text>
+    </view>
+  </view>
+
+  <view class="stats-row">
+    <view class="stat-item">
+      <text class="stat-value">128</text>
+      <text class="stat-label">预测次数</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">15</text>
+      <text class="stat-label">收藏路线</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">7</text>
+      <text class="stat-label">使用天数</text>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <text class="title-text">功能菜单</text>
+    <view class="title-line"></view>
+  </view>
+
+  <view class="menu-list">
+    <view 
+      class="menu-item" 
+      wx:for="{{menuItems}}" 
+      wx:key="index"
+      data-index="{{index}}"
+      bindtap="handleMenuTap"
+    >
+      <view class="menu-icon">{{item.icon}}</view>
+      <view class="menu-content">
+        <text class="menu-title">{{item.title}}</text>
+        <text class="menu-desc">{{item.desc}}</text>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <text class="title-text">关于我们</text>
+    <view class="title-line"></view>
+  </view>
+
+  <view class="info-card">
+    <view class="info-header">
+      <text class="info-icon">🚄</text>
+      <text class="info-title">火车站客流预测与智能调度系统</text>
+    </view>
+    <view class="info-content">
+      <view class="info-row">
+        <text class="info-label">版本</text>
+        <text class="info-value">1.0.0</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">更新时间</text>
+        <text class="info-value">2024-03-03</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">开发者</text>
+        <text class="info-value">AI团队</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="contact-card">
+    <text class="contact-title">联系我们</text>
+    <view class="contact-items">
+      <view class="contact-item">
+        <text class="contact-icon">📧</text>
+        <text class="contact-text">support@example.com</text>
+      </view>
+      <view class="contact-item">
+        <text class="contact-icon">📞</text>
+        <text class="contact-text">400-888-8888</text>
+      </view>
+    </view>
+  </view>
+</view>

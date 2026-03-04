@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端API测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        .test-result {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .success {
+            border-left: 4px solid green;
+        }
+        .error {
+            border-left: 4px solid red;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>前端API测试</h1>
+    <button onclick="testAllAPIs()">测试所有API</button>
+    <button onclick="testStationsAPI()">测试站点API</button>
+    <button onclick="testTrainsAPI()">测试车次API</button>
+    <button onclick="testRunTimeAPI()">测试运行时间API</button>
+    
+    <div id="results"></div>
+    
+    <script>
+        async function testAPI(url, name) {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'test-result';
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className += ' success';
+                    resultDiv.innerHTML = `
+                        <h3>✅ ${name} API 测试成功</h3>
+                        <p>状态码: ${response.status}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.className += ' error';
+                    resultDiv.innerHTML = `
+                        <h3>❌ ${name} API 测试失败</h3>
+                        <p>状态码: ${response.status}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className += ' error';
+                resultDiv.innerHTML = `
+                    <h3>❌ ${name} API 测试失败</h3>
+                    <p>错误: ${error.message}</p>
+                `;
+            }
+            
+            resultsDiv.appendChild(resultDiv);
+        }
+        
+        async function testStationsAPI() {
+            await testAPI('http://localhost:3000/api/stations', '站点');
+        }
+        
+        async function testTrainsAPI() {
+            await testAPI('http://localhost:3000/api/trains', '车次');
+        }
+        
+        async function testRunTimeAPI() {
+            await testAPI('http://localhost:3000/api/run-time', '运行时间');
+        }
+        
+        async function testAllAPIs() {
+            document.getElementById('results').innerHTML = '';
+            await Promise.all([
+                testStationsAPI(),
+                testTrainsAPI(),
+                testRunTimeAPI()
+            ]);
+        }
+        
+        // 页面加载时自动测试
+        window.onload = function() {
+            console.log('页面加载完成，开始测试API...');
+        };
+    </script>
+</body>
+</html>

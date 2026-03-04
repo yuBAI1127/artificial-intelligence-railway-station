@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API方法测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        h1 {
+            color: #333;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0069d9;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>API方法测试</h1>
+    
+    <div class="test-section">
+        <h2>测试API方法</h2>
+        <button onclick="testAPIMethods()">测试所有API方法</button>
+        <div id="result" class="result"></div>
+    </div>
+    
+    <script type="module">
+        // 导入API模块
+        import api from './src/api/index.js';
+        
+        console.log('API模块导入成功:', api);
+        console.log('Railway API:', api.railway);
+        
+        async function testAPIMethods() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>正在测试API方法...</p>';
+            
+            try {
+                console.log('开始测试API方法...');
+                
+                // 测试站点API
+                console.log('测试站点API...');
+                const stationsResponse = await api.railway.getStations();
+                console.log('站点API响应:', stationsResponse);
+                
+                // 测试车次API
+                console.log('测试车次API...');
+                const trainsResponse = await api.railway.getTrains();
+                console.log('车次API响应:', trainsResponse);
+                
+                // 测试运行时间API
+                console.log('测试运行时间API...');
+                const runTimeResponse = await api.railway.getRunTime();
+                console.log('运行时间API响应:', runTimeResponse);
+                
+                // 测试预测特征API
+                console.log('测试预测特征API...');
+                const featuresResponse = await api.railway.getPredictionFeatures();
+                console.log('预测特征API响应:', featuresResponse);
+                
+                // 测试预测结果API
+                console.log('测试预测结果API...');
+                const resultsResponse = await api.railway.getPredictionResult();
+                console.log('预测结果API响应:', resultsResponse);
+                
+                console.log('所有API方法测试完成!');
+                
+                resultDiv.innerHTML = `
+                    <h3>测试结果</h3>
+                    <p>站点API: 成功 (${stationsResponse.stations.length} 个站点)</p>
+                    <p>车次API: 成功 (${trainsResponse.trains.length} 个车次)</p>
+                    <p>运行时间API: 成功 (${runTimeResponse.runTimes.length} 条记录)</p>
+                    <p>预测特征API: 成功 (${featuresResponse.features.length} 条记录)</p>
+                    <p>预测结果API: 成功 (${resultsResponse.results.length} 条记录)</p>
+                    <p><strong>所有API方法测试通过!</strong></p>
+                `;
+                
+            } catch (error) {
+                console.error('API方法测试失败:', error);
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>测试失败</h3>
+                        <p>错误: ${error.message}</p>
+                        <p>请查看控制台获取更多详细信息。</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 将函数添加到全局作用域
+        window.testAPIMethods = testAPIMethods;
+        
+        // 页面加载完成后初始化
+        window.onload = function() {
+            console.log('页面加载完成，API模块已导入');
+        };
+    </script>
+</body>
+</html>

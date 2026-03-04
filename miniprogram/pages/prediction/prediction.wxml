@@ -1,0 +1,156 @@
+<view class="container">
+  <view class="header">
+    <text class="title">智能预测</text>
+    <text class="subtitle">基于AI的客流量预测系统</text>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">
+      <text class="title-text">预测参数</text>
+      <view class="title-line"></view>
+    </view>
+
+    <view class="form-item">
+      <text class="label">起点站</text>
+      <picker class="picker" mode="selector" range="{{stations}}" bindchange="onStartStationChange">
+        <view class="picker-content">
+          <text class="picker-text">{{selectedStartStation || '请选择起点站'}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="label">终点站</text>
+      <picker class="picker" mode="selector" range="{{stations}}" bindchange="onEndStationChange">
+        <view class="picker-content">
+          <text class="picker-text">{{selectedEndStation || '请选择终点站'}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="label">预计到达时间</text>
+      <picker class="picker" mode="time" value="{{expectedArrivalTime}}" bindchange="onArrivalTimeChange">
+        <view class="picker-content">
+          <text class="picker-text">{{expectedArrivalTime}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <view class="form-item-half">
+        <text class="label">天气</text>
+        <picker class="picker" mode="selector" range="{{weatherTypes}}" bindchange="onWeatherChange">
+          <view class="picker-content">
+            <text class="picker-text">{{selectedWeather}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item-half">
+        <text class="label">温度(℃)</text>
+        <input class="input" type="number" value="{{temperature}}" bindinput="onTemperatureChange" placeholder="25" />
+      </view>
+    </view>
+
+    <view class="form-row">
+      <view class="form-item-half">
+        <text class="label">时段</text>
+        <picker class="picker" mode="selector" range="{{timePeriods}}" bindchange="onTimePeriodChange">
+          <view class="picker-content">
+            <text class="picker-text">{{selectedTimePeriod}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item-half">
+        <text class="label">列车类型</text>
+        <picker class="picker" mode="selector" range="{{trainTypes}}" bindchange="onTrainTypeChange">
+          <view class="picker-content">
+            <text class="picker-text">{{selectedTrainType}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="label">安检通道数</text>
+      <slider class="slider" min="1" max="10" value="{{securityCheckChannels}}" bindchange="onChannelsChange" show-value activeColor="#00d4aa" backgroundColor="#2a2a4e" />
+    </view>
+
+    <view class="switch-group">
+      <view class="switch-item">
+        <text class="switch-label">节假日</text>
+        <switch class="switch" checked="{{isHoliday}}" bindchange="onHolidayChange" color="#00d4aa" />
+      </view>
+      <view class="switch-item">
+        <text class="switch-label">大型活动</text>
+        <switch class="switch" checked="{{hasLargerEvent}}" bindchange="onEventChange" color="#00d4aa" />
+      </view>
+      <view class="switch-item">
+        <text class="switch-label">列车延误</text>
+        <switch class="switch" checked="{{isDelayed}}" bindchange="onDelayedChange" color="#00d4aa" />
+      </view>
+    </view>
+  </view>
+
+  <view class="button-section">
+    <button class="predict-btn" bindtap="makePrediction" disabled="{{isPredicting}}">
+      <text wx:if="{{!isPredicting}}">开始预测</text>
+      <text wx:else>预测中...</text>
+    </button>
+  </view>
+
+  <view wx:if="{{predictionStatus}}" class="status-card status-{{predictionStatus.type}}">
+    <text class="status-icon">{{predictionStatus.type === 'loading' ? '⏳' : predictionStatus.type === 'success' ? '✅' : '❌'}}</text>
+    <text class="status-text">{{predictionStatus.message}}</text>
+  </view>
+
+  <view wx:if="{{predictionResults && predictionResults.predictions.length > 0}}" class="result-section">
+    <view class="section-title">
+      <text class="title-text">预测结果</text>
+      <view class="title-line"></view>
+    </view>
+
+    <view class="travel-info">
+      <view class="info-card">
+        <text class="info-icon">⏱️</text>
+        <view class="info-content">
+          <text class="info-label">预计通行时间</text>
+          <text class="info-value">{{travelTime}} 分钟</text>
+        </view>
+      </view>
+      <view class="info-card">
+        <text class="info-icon">🚀</text>
+        <view class="info-content">
+          <text class="info-label">建议出发时间</text>
+          <text class="info-value">{{suggestedDepartureTime}}</text>
+        </view>
+      </view>
+      <view class="info-card">
+        <text class="info-icon">👥</text>
+        <view class="info-content">
+          <text class="info-label">预计客流量</text>
+          <text class="info-value">{{expectedFlow}} 人</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="chart-container">
+      <view class="chart-title">24小时客流量预测</view>
+      <scroll-view class="chart-scroll" scroll-x>
+        <view class="chart-bars">
+          <view class="chart-bar" wx:for="{{predictionResults.predictions}}" wx:key="time">
+            <view class="bar" style="height: {{item.flow * 0.15}}rpx;"></view>
+            <text class="bar-time">{{item.time}}</text>
+            <text class="bar-value">{{item.flow}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

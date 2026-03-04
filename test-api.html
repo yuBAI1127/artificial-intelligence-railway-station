@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试</title>
+</head>
+<body>
+    <h1>API测试</h1>
+    <button onclick="testAPI()">测试API</button>
+    <div id="result"></div>
+    
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '测试中...';
+            
+            try {
+                console.log('开始测试API...');
+                
+                // 测试直接fetch调用
+                const response = await fetch('http://localhost:3000/api/stations');
+                console.log('响应状态:', response.status);
+                
+                const data = await response.json();
+                console.log('响应数据:', data);
+                console.log('数据类型:', typeof data);
+                console.log('是否有stations属性:', 'stations' in data);
+                console.log('stations值:', data.stations);
+                console.log('stations类型:', typeof data.stations);
+                console.log('stations长度:', data.stations ? data.stations.length : 0);
+                
+                resultDiv.innerHTML = `
+                    <h2>测试结果:</h2>
+                    <p>响应状态: ${response.status}</p>
+                    <p>响应数据: ${JSON.stringify(data, null, 2)}</p>
+                    <p>stations长度: ${data.stations ? data.stations.length : 0}</p>
+                `;
+                
+            } catch (error) {
+                console.error('测试失败:', error);
+                resultDiv.innerHTML = `
+                    <h2>测试失败:</h2>
+                    <p>错误: ${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

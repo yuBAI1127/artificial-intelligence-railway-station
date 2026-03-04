@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>详细API测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-result { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .success { background-color: #d4edda; }
+        .error { background-color: #f8d7da; }
+        pre { white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>详细API测试</h1>
+    <button onclick="testAllAPIs()">测试所有API</button>
+    <div id="test-results"></div>
+    
+    <script>
+        async function testAllAPIs() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '';
+            
+            const apis = [
+                { url: 'http://localhost:3000/api/stations', name: '站点数据' },
+                { url: 'http://localhost:3000/api/trains', name: '车次数据' },
+                { url: 'http://localhost:3000/api/run-time', name: '运行时间' },
+                { url: 'http://localhost:3000/api/prediction-features', name: '预测特征' },
+                { url: 'http://localhost:3000/api/prediction-result', name: '预测结果' }
+            ];
+            
+            for (const api of apis) {
+                await testAPI(api);
+            }
+        }
+        
+        async function testAPI(api) {
+            const resultsDiv = document.getElementById('test-results');
+            const testDiv = document.createElement('div');
+            testDiv.className = 'test-result';
+            testDiv.innerHTML = `<h2>${api.name}</h2><p>测试中...</p>`;
+            resultsDiv.appendChild(testDiv);
+            
+            try {
+                console.log(`测试 ${api.name}...`);
+                console.log(`URL: ${api.url}`);
+                
+                const startTime = Date.now();
+                const response = await fetch(api.url);
+                const endTime = Date.now();
+                
+                console.log(`${api.name} 响应状态:`, response.status);
+                console.log(`${api.name} 响应时间:`, endTime - startTime, 'ms');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log(`${api.name} 响应数据:`, data);
+                console.log(`${api.name} 数据类型:`, typeof data);
+                console.log(`${api.name} 是否为对象:`, typeof data === 'object');
+                console.log(`${api.name} 是否有success属性:`, 'success' in data);
+                
+                // 检查数据结构
+                const dataKeys = Object.keys(data);
+                console.log(`${api.name} 数据键:`, dataKeys);
+                
+                let actualData = null;
+                if (dataKeys.includes('stations')) actualData = data.stations;
+                else if (dataKeys.includes('trains')) actualData = data.trains;
+                else if (dataKeys.includes('runTimes')) actualData = data.runTimes;
+                else if (dataKeys.includes('features')) actualData = data.features;
+                else if (dataKeys.includes('results')) actualData = data.results;
+                
+                console.log(`${api.name} 实际数据:`, actualData);
+                console.log(`${api.name} 实际数据长度:`, actualData ? actualData.length : 0);
+                
+                testDiv.className = 'test-result success';
+                testDiv.innerHTML = `
+                    <h2>${api.name}</h2>
+                    <p>✅ 成功</p>
+                    <p>响应状态: ${response.status}</p>
+                    <p>响应时间: ${endTime - startTime} ms</p>
+                    <p>数据结构: ${dataKeys.join(', ')}</p>
+                    <p>数据长度: ${actualData ? actualData.length : 0}</p>
+                    <h3>原始数据:</h3>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+                
+            } catch (error) {
+                console.error(`${api.name} 测试失败:`, error);
+                testDiv.className = 'test-result error';
+                testDiv.innerHTML = `
+                    <h2>${api.name}</h2>
+                    <p>❌ 失败</p>
+                    <p>错误: ${error.message}</p>
+                    <pre>${error.stack}</pre>
+                `;
+            }
+        }
+        
+        // 页面加载时自动测试
+        window.onload = testAllAPIs;
+    </script>
+</body>
+</html>
